@@ -65,12 +65,7 @@ def details_html(res) -> str:
                      'Memes here stay family friendly.</p>')
     if emo:
         parts.append(f'<p><b>Typical {emo["emotion"]} body language:</b> {res["body_cues"]}.</p>')
-    src = cap["source"]
-    who = "built-in templates (offline)" if src == "template" else src.split(":", 1)[1] + f" via {src.split(':')[0].title()}"
-    fmt = cap.get("format", "template").replace("_", " ")
-    parts.append(f'<p class="fine">Meme format: {html.escape(fmt)}. Caption written by {html.escape(who)}. '
-                 f'Emotion by {emo["model"] if emo else "—"}.</p>')
-    ms = ", ".join(f'{k.replace("_ms", "")} {v:.0f} ms' for k, v in t.items())
+    ms =", ".join(f'{k.replace("_ms", "")} {v:.0f} ms' for k, v in t.items())
     parts.append(f'<p class="fine">Timing: {ms}.</p>')
     return "".join(parts)
 
@@ -190,12 +185,7 @@ button:focus-visible { outline: 3px solid var(--lagoon) !important; outline-offs
 #presets { background: var(--ember) !important; border-radius: 24px; padding: 18px 20px 10px; margin-top: 14px; border: none !important; }
 #presets *:not(img) { background: transparent !important; border-color: transparent !important; color: #fff !important; }
 #presets img { border-radius: 50% !important; border: 4px solid #fff; aspect-ratio: 1/1; object-fit: cover; }
-#footer { display:grid; grid-template-columns: 1fr 1fr; border-radius: 24px; overflow:hidden; margin-top: 26px; }
-#footer > div { padding: 22px 26px; line-height: 1.5; }
-#footer .a, #footer .a * { background: var(--mustard); color: #0B2B3C !important; }
-#footer .b, #footer .b * { background: var(--ember); color: #fff !important; }
-#footer h3 { margin: 0 0 6px; font-size: 1.2rem; }
-@media (max-width: 900px) { #hero, #footer { grid-template-columns: 1fr; } #hero .steps { clip-path: none; padding-left: 28px; } }
+@media (max-width: 900px) { #hero { grid-template-columns: 1fr; } #hero .steps { clip-path: none; padding-left: 28px; } }
 """
 
 
@@ -237,19 +227,6 @@ HERO = """
 """
 
 
-def footer():
-    m = emotion.get_model().kind
-    return f"""
-<section id="footer">
-  <div class="a"><h3>How sure is it?</h3>The emotion guess is right about 6 times out of 10 on test photos it never saw
-  (64%), and it's least reliable for angry dogs. Dogs' faces are hard to read, even for people, so treat it as a fun
-  read, not a diagnosis. The example photos above are ones it gets right.</div>
-  <div class="b"><h3>Under the hood</h3>Dog check: YOLOv8s (Part 1) with a CLIP second opinion. Emotion: {html.escape(m)},
-  trained on Part 1's data and compared with Part 2's models. Search and captions: CLIP and free language models,
-  with offline templates as backup (Part 3).</div>
-</section>"""
-
-
 def build():
     with gr.Blocks(title="DogTranslator — dog mood memes", fill_width=True) as demo:
         gr.HTML(HERO)
@@ -279,7 +256,6 @@ def build():
                 gate_box = gr.HTML()
                 bars = gr.HTML()
                 details = gr.HTML()
-        gr.HTML(footer())
 
         outs = [meme, gate_box, bars, details, state]
         go_img.click(make_from_photo, [img, idea, lang, use_llm], outs)

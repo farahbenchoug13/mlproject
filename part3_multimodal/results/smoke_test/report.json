@@ -11,7 +11,7 @@
    "check": "warmup",
    "ok": true,
    "detail": "models loaded",
-   "sec": 4.75
+   "sec": 5.49
   },
   {
    "check": "presets: gate + emotion",
@@ -23,13 +23,13 @@
     "sad": "sad",
     "cat": "cat"
    },
-   "sec": 2.86
+   "sec": 6.59
   },
   {
    "check": "captions: 3 languages x AI/offline x idea",
    "ok": true,
    "detail": "12 captions OK, 6 from an AI provider (['groq', 'gemini'])",
-   "sec": 5.9
+   "sec": 5.63
   },
   {
    "check": "caption safety filter",
@@ -47,13 +47,13 @@
    "check": "text search",
    "ok": true,
    "detail": "top-4 labels ['happy', 'happy', 'happy', 'happy'], sims [0.33, 0.33, 0.32, 0.32]",
-   "sec": 0.41
+   "sec": 1.28
   },
   {
    "check": "running app API",
    "ok": true,
    "detail": "photo, another caption, cat refusal and text endpoints answer",
-   "sec": 5.84
+   "sec": 8.28
   }
  ]
 }
