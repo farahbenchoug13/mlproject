@@ -10,7 +10,5 @@ part3_multimodal/artifacts/
 part3_multimodal/results/
 *.ipynb
 .env
-CLAUDE.md
-docs/
 README.md
 src/

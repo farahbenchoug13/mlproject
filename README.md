@@ -75,8 +75,7 @@ mlproject/
 │   └── results/                       # metrics, significance tests, audits, validation report
 ├── app.py                             # Gradio app (photo / description / both → meme)
 ├── Dockerfile  docker-compose.yml     # one-command run: docker compose up --build → http://localhost:7860
-├── requirements.txt  .env.example     # dependencies; optional free API keys for AI captions
-└── docs/HANDOFF_MULTIMODAL.md         # original Part 3 specification
+└── requirements.txt  .env.example     # dependencies; optional free API keys for AI captions
 ```
 
 ---
