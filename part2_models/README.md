@@ -11,7 +11,7 @@
 |---|---|---|---|
 | Raw Kaggle data | ViT fine-tuned | 0.593 | 0.610 |
 | Clean data, before optimisation | ViT fine-tuned | 0.576 | 0.593 |
-| **Clean data, after optimisation** | **ViT fine-tuned** | **0.579** | |
+| **Clean data, after optimisation** | **ViT fine-tuned** | **0.579** | **0.596** |
 | Random guessing / lazy guesser | | 0.25 / 0.119 | |
 
 - **Fine-tuning pretrained networks brings the big jump**: classic ML 0.28–0.31 → frozen ResNet 0.41 → fine-tuned 0.51–0.58.
@@ -38,7 +38,6 @@
 | [`01_raw_data_draft.ipynb`](notebooks/01_raw_data_draft.ipynb) | First benchmark on the raw Kaggle data: exploration, all models, Grad-CAM, error analysis, calibration, demo, uploads |
 | [`02_educational_raw_data.ipynb`](notebooks/02_educational_raw_data.ipynb) | Educational version on raw data (levels 0–9), every figure saved |
 | [`03_final_clean_before_after.ipynb`](notebooks/03_final_clean_before_after.ipynb) | Main notebook on Farah's clean data: all 10 models BEFORE, optimisation B1–B5, AFTER, comparison |
-| [`04_resume_from_actD.ipynb`](notebooks/04_resume_from_actD.ipynb) | Reloads everything from Drive and continues from the comparison, without training |
 | [`06_retrain_save_clean_models.ipynb`](notebooks/06_retrain_save_clean_models.ipynb) | Retrains and saves the clean ResNet-50, EfficientNet-B0 and ViT + ViT showcase |
 | [`07_before_after_test.ipynb`](notebooks/07_before_after_test.ipynb) | Scores every optimised model on the test set: before vs after table |
 | [`08_gradcam_and_seeds.ipynb`](notebooks/08_gradcam_and_seeds.ipynb) | Grad-CAM of the final ViT + 3-seed check of strong augmentation |
