@@ -42,7 +42,6 @@
 | [`06_retrain_save_clean_models.ipynb`](notebooks/06_retrain_save_clean_models.ipynb) | Retrains and saves the clean ResNet-50, EfficientNet-B0 and ViT + ViT showcase |
 | [`07_before_after_test.ipynb`](notebooks/07_before_after_test.ipynb) | Scores every optimised model on the test set: before vs after table |
 | [`08_gradcam_and_seeds.ipynb`](notebooks/08_gradcam_and_seeds.ipynb) | Grad-CAM of the final ViT + 3-seed check of strong augmentation |
-| [`09_push_to_github.ipynb`](notebooks/09_push_to_github.ipynb) | Publishes notebooks and results to this repository |
 
 All notebooks run in Google Colab (T4 GPU for training; CPU is enough to reload models). They clone this repository to read Farah's clean data and save every result to Google Drive.
 
