@@ -36,11 +36,10 @@
 | Notebook | Purpose |
 |---|---|
 | [`01_raw_data_draft.ipynb`](notebooks/01_raw_data_draft.ipynb) | First benchmark on the raw Kaggle data: exploration, all models, Grad-CAM, error analysis, calibration, demo, uploads |
-| [`02_educational_raw_data.ipynb`](notebooks/02_educational_raw_data.ipynb) | Educational version on raw data (levels 0–9), every figure saved |
-| [`03_final_clean_before_after.ipynb`](notebooks/03_final_clean_before_after.ipynb) | Main notebook on Farah's clean data: all 10 models BEFORE, optimisation B1–B5, AFTER, comparison |
-| [`06_retrain_save_clean_models.ipynb`](notebooks/06_retrain_save_clean_models.ipynb) | Retrains and saves the clean ResNet-50, EfficientNet-B0 and ViT + ViT showcase |
-| [`07_before_after_test.ipynb`](notebooks/07_before_after_test.ipynb) | Scores every optimised model on the test set: before vs after table |
-| [`08_gradcam_and_seeds.ipynb`](notebooks/08_gradcam_and_seeds.ipynb) | Grad-CAM of the final ViT + 3-seed check of strong augmentation |
+| [`02_final_clean_before_after.ipynb`](notebooks/02_final_clean_before_after.ipynb) | Main notebook on Farah's clean data: all 10 models BEFORE, optimisation B1–B5, AFTER, comparison |
+| [`03_retrain_save_clean_models.ipynb`](notebooks/03_retrain_save_clean_models.ipynb) | Retrains and saves the clean ResNet-50, EfficientNet-B0 and ViT + ViT showcase |
+| [`04_before_after_test.ipynb`](notebooks/04_before_after_test.ipynb) | Scores every optimised model on the test set: before vs after table |
+| [`05_gradcam_and_seeds.ipynb`](notebooks/05_gradcam_and_seeds.ipynb) | Grad-CAM of the final ViT + 3-seed check of strong augmentation |
 
 All notebooks run in Google Colab (T4 GPU for training; CPU is enough to reload models). They clone this repository to read Farah's clean data and save every result to Google Drive.
 

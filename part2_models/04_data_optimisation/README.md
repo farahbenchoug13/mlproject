@@ -56,6 +56,30 @@ Strong augmentation wins on the test set for every seed; on validation the effec
 
 ![Strong augmentation over 3 seeds resnet 50 4 epochs](figures/073_strong_augmentation_over_3_seeds_resnet_50_4_epochs.png)
 
+**Ablation: change in validation macro F1 vs plain, and test F1 per emotion**
+
+![Ablation: change in validation macro F1 vs plain, and test F1 per emotion](figures/01_ablation.png)
+
+**Label audit, first version: probability of each photo's own label (over-confident)**
+
+![Label audit, first version: probability of each photo's own label (over-confident)](figures/02_suhist.png)
+
+**Most suspicious training labels, first version**
+
+![Most suspicious training labels, first version](figures/03_sugallery_old.png)
+
+**Most suspicious training labels after the fix (stronger regularisation, 5% cap per class)**
+
+![Most suspicious training labels after the fix (stronger regularisation, 5% cap per class)](figures/04_sugallery_fixed.png)
+
+**Balanced sampler: what the model sees during one epoch**
+
+![Balanced sampler: what the model sees during one epoch](figures/05_sampler.png)
+
+**Basic vs strong augmentation on the same photo**
+
+![Basic vs strong augmentation on the same photo](figures/06_strong_aug.png)
+
 
 ---
 [⬅ Back to Part 2 overview](../README.md)
