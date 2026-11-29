@@ -147,20 +147,20 @@ Part 2 benchmarks **10 models** of increasing complexity using **Macro F1** as t
 | 5 | **Linear SVM** | Classic ML | HOG shape features | 0.311 | 0.304 | 0.329 |
 | 6 | **TinyCNN** (~390k params) | Deep (from scratch) | 128×128 RGB | 0.385 | 0.377 | 0.396 |
 | 7 | **ResNet-50 frozen + LogReg** | Transfer (frozen) | 2,048 ImageNet features | 0.461 | 0.414 | 0.440 |
-| 8 | **EfficientNet-B0** (4.0M) | Transfer (fine-tuned) | 224×224 RGB | 0.519 | 0.503 | 0.538 |
-| 9 | **ResNet-50** (23.5M) | Transfer (fine-tuned) | 224×224 RGB | 0.578 | 0.558 | 0.579 |
-| 10 | **ViT-B/16** (85.8M) | Transfer (fine-tuned) | 224×224 (196 patches) | **0.593** | **0.567** | **0.590** |
+| 8 | **EfficientNet-B0** (4.0M) | Transfer (fine-tuned) | 224×224 RGB | 0.519 | 0.511 | 0.533 |
+| 9 | **ResNet-50** (23.5M) | Transfer (fine-tuned) | 224×224 RGB | 0.578 | 0.556 | 0.572 |
+| 10 | **ViT-B/16** (85.8M) | Transfer (fine-tuned) | 224×224 (196 patches) | **0.593** | **0.576** | **0.593** |
 
 ### Key Findings & Diagnostics
 
 1. **Three Performance Tiers:** Classic ML (`0.27–0.31` F1) → frozen ImageNet features (`0.41` F1) → fine-tuned deep networks (`0.50–0.57` F1). Transfer learning drives most of the gain.
-2. **Why Clean Scores Are Slightly Lower Than Raw (`0.593 → 0.567`):** Removing near-duplicates prevents train/test data leakage, and YOLO dog crops eliminate background shortcuts (e.g., sofa = `relaxed`, grass/toys). The clean benchmark is therefore a more honest evaluation.
-3. **Hardest Confusions:** `angry` is the hardest class (`F1 = 0.45` on ViT clean), frequently confused with `happy` (both show open mouths/teeth). `relaxed` and `sad` are confused with each other due to calm, low-energy postures.
+2. **Why Clean Scores Are Slightly Lower Than Raw (`0.593 → 0.576`):** Removing near-duplicates prevents train/test data leakage, and YOLO dog crops eliminate background shortcuts (e.g., sofa = `relaxed`, grass/toys). The clean benchmark is therefore a more honest evaluation.
+3. **Hardest Confusions:** `angry` is the hardest class (`F1 = 0.47` on ViT clean), frequently confused with `happy` (both show open mouths/teeth). `relaxed` and `sad` are confused with each other due to calm, low-energy postures.
 4. **t-SNE & Breed Bias:** Frozen ResNet-50 features cluster by **dog breed and appearance** (e.g., pugs/bulldogs, shaggy small dogs, dark retrievers) rather than emotion, explaining why fine-tuning is essential and highlighting potential breed bias.
 5. **Grad-CAM & Error Analysis:** Correct `angry`/`happy` predictions focus on the mouth; some errors rely on background/toys, and many high-confidence "mistakes" are actually noisy ground-truth labels (e.g., a stone statue, a vet cone, a fennec fox, a panda, seals, cartoons).
 6. **Closed-Set Limitation:** Emotion classifiers always pick one of the 4 emotions even on non-dogs (e.g., cats). Production inference requires a **dog gate** (Part 1 YOLOv8 or ImageNet dog-breed filter) before emotion classification.
 
-### Data Optimisation Strategies (Designed for Ablation)
+### Data Optimisation: Strategies, Ablation and Results
 
 To address label noise, class imbalance, overfitting after 2–3 epochs, and prediction variance, four targeted interventions are defined in the Part 2 notebooks (`DogTranslator_Part2_Final_Clean_Before_After.ipynb` and `DogTranslator_Part2_CPU_Optimisation.ipynb`):
 - **B1 — Confident Learning Label Filtering:** Cross-validated conservative classifier (`C = 0.005`) on frozen ResNet-50 features; removes training samples with `< 10%` probability on their assigned label and `> 60%` on another (capped at `5%` per class; test set untouched).
@@ -168,6 +168,8 @@ To address label noise, class imbalance, overfitting after 2–3 epochs, and pre
 - **B3 — Strong Augmentation:** `TrivialAugment` + random erasing.
 - **B4 — Test-Time Augmentation (TTA):** Averages predictions across original and horizontally flipped images.
 - **B5 — Validation-Only Ablation:** Each strategy is kept only if it improves validation Macro F1 (`≥ 0.005`, or `≥ 0.002` for TTA).
+
+**Results.** Only **strong augmentation** passed the ablation (validation `+0.010`; label filtering `−0.001`, balanced sampler `+0.003`). On the test set it gives a **small but consistent gain** to the fine-tuned networks: **ViT 0.576 → 0.579** (accuracy 0.596), ResNet-50 0.556 → 0.558, EfficientNet-B0 0.511 → 0.515 (angry F1 +0.029); it hurts the small TinyCNN (0.377 → 0.336). Repeated with **3 seeds** (ResNet-50), strong augmentation wins on the test set every time (**+0.010 ± 0.009**, angry F1 +0.011). Grad-CAM on the final ViT shows it reads teeth, mouth, tail and head.
 
 *(For full Part 2 details, Colab execution order, and Google Drive links to `.pt` checkpoints, see [part2_models/README.md](part2_models/README.md).)*
 
@@ -215,4 +217,4 @@ python src/05_stats.py
 ```
 
 ### Running Part 2 Notebooks
-Open the notebooks in `part2_models/notebooks/` in Google Colab (with GPU for full fine-tuning, or CPU for `DogTranslator_Part2_CPU_Optimisation.ipynb`). They clone this repository to access `data/clean/` and `data/splits.csv`.
+Open the numbered notebooks in `part2_models/notebooks/` (`01` → `05`) in Google Colab (T4 GPU for training, CPU to reload models). They clone this repository to access `data/clean/` and `data/splits.csv`.
