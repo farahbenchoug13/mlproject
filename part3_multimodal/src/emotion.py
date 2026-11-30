@@ -23,7 +23,7 @@ REPO = Path(__file__).resolve().parents[2]
 ARTIFACTS = REPO / "part3_multimodal" / "artifacts"
 LABELS = ["angry", "happy", "relaxed", "sad"]
 # Preference order (best clean-split test macro F1 first; all trained on data/splits.csv train, selected on val):
-#   clip_emotion_ft.pt      CLIP ViT-B/16 fine-tuned + WiSE-FT (Part 3)   0.632
+#   clip_emotion_ft.pt      CLIP ViT-B/16 fine-tuned + WiSE-FT + TTA, clean train + recovered dogs (Part 3, final)   0.622
 #   vit_finetuned_clean.pt  ViT-B/16 fine-tuned (Part 2, clean rerun)      0.576
 CKPT_PREFERENCE = [ARTIFACTS / "clip_emotion_ft.pt", ARTIFACTS / "vit_finetuned_clean.pt"]
 DEFAULT_CKPT = next((p for p in CKPT_PREFERENCE if p.exists()), CKPT_PREFERENCE[-1])
