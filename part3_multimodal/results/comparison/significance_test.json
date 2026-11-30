@@ -10,6 +10,15 @@
    "f1_relaxed": 0.523671497584541,
    "f1_sad": 0.6314831665150137
   },
+  "vit_part2_opt": {
+   "name": "ViT-B/16 fine-tuned + strong aug (Part 2, after optimisation)",
+   "macro_f1": 0.5790319690445725,
+   "accuracy": 0.5966767371601208,
+   "f1_angry": 0.46362098138747887,
+   "f1_happy": 0.6683417085427136,
+   "f1_relaxed": 0.5482041587901701,
+   "f1_sad": 0.6359610274579274
+  },
   "clip_run1": {
    "name": "CLIP run 1 (GELU mismatch) WiSE-FT a=0.5",
    "macro_f1": 0.6321198970402514,
@@ -82,6 +91,21 @@
     "only_B_right": 262,
     "only_A_right": 151,
     "p_value": 5.1958825751610685e-08
+   }
+  },
+  {
+   "A": "vit_part2_opt",
+   "B": "clip_run2_rec",
+   "delta_macro_f1": 0.04265517809645292,
+   "bootstrap_95ci": [
+    0.021176702860905006,
+    0.06345465262748566
+   ],
+   "share_bootstrap_delta_gt_0": 1.0,
+   "mcnemar": {
+    "only_B_right": 240,
+    "only_A_right": 153,
+    "p_value": 1.331834480696775e-05
    }
   }
  ]

@@ -181,9 +181,9 @@ Same contract as Part 2 (`data/splits.csv`, decisions on val, test reported once
 
 | Result (clean test, 1,986 photos) | Macro F1 |
 |---|---|
-| Part 2's best — ViT-B/16 fine-tuned (clean rerun) | 0.576 |
+| Part 2's best — ViT-B/16 fine-tuned + strong augmentation (after optimisation) | 0.579 |
 | CLIP zero-shot, no training | 0.570 |
-| **CLIP fine-tuned + WiSE-FT + recovered training dogs (final)** | **0.622** (+4.5, p = 3·10⁻⁶) |
+| **CLIP fine-tuned + WiSE-FT + recovered training dogs (final)** | **0.622** (+4.3, p = 1·10⁻⁵) |
 
 - **Pipeline:** YOLOv8s dog gate (Part 1 rules) with a CLIP second opinion (99.7% of dogs accepted on Oxford-IIIT Pet vs 96.3%)
   → CLIP emotion model → caption by a free LLM (Tounsi / English / French, offline templates as backup) → meme.

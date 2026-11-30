@@ -19,13 +19,17 @@ LABELS = ["angry", "happy", "relaxed", "sad"]
 
 MODELS = {
     "vit_part2": ("ViT-B/16 fine-tuned (Part 2, clean rerun)", RES / "part2_clean_rerun" / "probs_vit_test.npy"),
+    # Part 2's optimised ViT (strong augmentation); read-only file of Part 2, same test order as data/splits.csv
+    "vit_part2_opt": ("ViT-B/16 fine-tuned + strong aug (Part 2, after optimisation)",
+                      REPO / "part2_models" / "05_after_optimisation_and_comparison" / "probs" / "vit_fine_tuned_after.npy"),
     "clip_run1": ("CLIP run 1 (GELU mismatch) WiSE-FT a=0.5", RES / "clip_finetune_run1" / "probs_clip_finetuned_test.npy"),
     "clip_run2": ("CLIP run 2 (QuickGELU) WiSE-FT a=0.75 + TTA, clean train", RES / "clip_finetune_run2" / "probs_clip_finetuned_test.npy"),
     "clip_run2_rec": ("CLIP run 2 + recovered dogs (FINAL)", RES / "clip_finetune_run2" / "probs_clip_recovered_test.npy"),
 }
-PAIRS = [("vit_part2", "clip_run2_rec"),     # final model vs Part 2's best
+PAIRS = [("vit_part2", "clip_run2_rec"),     # final model vs Part 2's ViT before optimisation
          ("clip_run2", "clip_run2_rec"),     # effect of the recovered training data (everything else identical)
-         ("vit_part2", "clip_run1")]         # earlier run vs Part 2's best
+         ("vit_part2", "clip_run1"),         # earlier run vs Part 2's ViT before optimisation
+         ("vit_part2_opt", "clip_run2_rec")] # final model vs Part 2's optimised ViT (its best since 2026-11-29)
 
 test = pd.read_csv(REPO / "data" / "splits.csv").query("split == 'test'")
 y = test.label.map({l: i for i, l in enumerate(LABELS)}).to_numpy()

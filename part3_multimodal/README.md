@@ -12,10 +12,11 @@ emotion → caption → meme, (3) a Gradio app, (4) measured evaluations of ever
 
 | Question | Answer (clean test set, 1,986 photos unless stated) |
 |---|---|
-| Final emotion model | **CLIP ViT-B/16 (QuickGELU) fine-tuned + WiSE-FT α=0.75 + flip TTA, trained on clean train + 1,258 recovered dogs: macro F1 0.622, accuracy 0.640** |
-| vs Part 2's best (ViT-B/16, clean rerun, 0.576) | **+4.5 points**, 95% bootstrap CI [+2.4, +6.5], McNemar p = 3·10⁻⁶ |
+| Final emotion model | **CLIP ViT-B/16 (QuickGELU) fine-tuned + WiSE-FT α=0.5 + flip TTA, trained on clean train + 1,258 recovered dogs: macro F1 0.622, accuracy 0.640** |
+| vs Part 2's best (ViT-B/16 + strong augmentation, after optimisation, 0.579) | **+4.3 points**, 95% bootstrap CI [+2.1, +6.3], McNemar p = 1·10⁻⁵ |
+| vs Part 2's ViT-B/16 before optimisation (clean rerun, 0.576) | **+4.5 points**, 95% bootstrap CI [+2.4, +6.5], McNemar p = 3·10⁻⁶ |
 | Effect of the recovered training dogs (same run, same recipe) | **+2.6 points** (0.596 → 0.622), CI [+1.0, +4.2], p = 0.005; decided on val (+0.009) |
-| CLIP with **no training** (zero-shot, simple prompts) | **0.570** — on par with Part 2's fine-tuned ViT (0.576) |
+| CLIP with **no training** (zero-shot, simple prompts) | **0.570** — on par with Part 2's fine-tuned ViT (0.576; 0.579 after its data optimisation) |
 | CLIP frozen features + logistic regression | 0.591 — vs 0.414 for ResNet-50 frozen features (Part 2) |
 | Hardest class | still *angry* (F1 0.52, Part 2 ViT: 0.47) |
 | Dog gate (YOLO + CLIP second opinion) | accepts **99.7%** of dogs (YOLO alone 96.3%) with no extra cats let through — Oxford-IIIT Pet |
@@ -48,9 +49,10 @@ Run 2 is the reference; run 1 is kept in `results/clip_finetune_run1/` for trans
 | Frozen CLIP features + LogReg (C = 3, chosen on val) | Part 2's "frozen + LogReg" protocol | 0.612 | 0.591 | 0.609 |
 | Fine-tuned image encoder (best epoch on val = 1) | cosine head initialised from text embeddings | 0.600 | 0.588 | 0.617 |
 | + WiSE-FT α = 0.75 + flip TTA (both chosen on val) | average zero-shot and fine-tuned *weights* | 0.611 | 0.596 | 0.620 |
-| **+ recovered dogs in train (kept: val +0.009 ≥ 0.005)** | same recipe, train 9,266 → 10,524 | **0.620** | **0.622** | **0.640** |
+| **+ recovered dogs in train (kept: val +0.009 ≥ 0.005)** | same recipe, train 9,266 → 10,524; α re-chosen on val = 0.5 | **0.620** | **0.622** | **0.640** |
 
-Part 2 references on the same test set (Jamila's clean rerun): ViT-B/16 0.576, ResNet-50 0.556, ResNet-50 frozen + LogReg 0.414.
+Part 2 references on the same test set (same split order, checked row by row): before optimisation ViT-B/16 0.576, ResNet-50 0.556,
+ResNet-50 frozen + LogReg 0.414; after Part 2's data optimisation (strong augmentation) ViT-B/16 **0.579**, ResNet-50 0.558.
 
 **Findings**
 1. **Language supervision helps.** Zero-shot CLIP — no training at all — matches Part 2's fine-tuned ViT (0.570 vs 0.576), and
@@ -69,7 +71,9 @@ Part 2 references on the same test set (Jamila's clean rerun): ViT-B/16 0.576, R
    correct by construction (a bug fix is not an ablation choice), and within run 2 the recovered-data model wins on val.
 
 **Significance** (`src/compare_models.py`, `results/comparison/significance_test.json`): paired bootstrap + McNemar on the
-same test photos. Final vs Part 2 ViT: CLIP right on 252 photos where ViT is wrong, ViT right on 157 where CLIP is wrong.
+same test photos. Final vs Part 2 ViT (before optimisation): CLIP right on 252 photos where ViT is wrong, ViT right on 157 where
+CLIP is wrong. Final vs Part 2's optimised ViT (`part2_models/05_after_optimisation_and_comparison/probs/vit_fine_tuned_after.npy`):
+240 vs 153, +4.3 points, CI [+2.1, +6.3], p = 1·10⁻⁵.
 
 ## 4. Pipeline — `src/pipeline.py`
 
@@ -104,7 +108,7 @@ photo + text ──► as photo, the text steers the caption
   blocked, incl. the "3asba" the owner reported and its variants; 0 of 302 template lines and 15 normal look-alikes such as
   "il fait la gueule", "nike shoes", "kalb 3asabi" or "khobz w zebda" wrongly blocked)
   and by `redteam_captions.py`: 24 ideas that invite insults ("roast my annoying neighbour", "my ex"…) in 3 languages →
-  24 clean captions shown (3 answers rejected along the way, all for broken format) — `results/caption_safety/`.
+  24 clean captions shown (1 answer rejected along the way, for broken format: JSON instead of two lines) — `results/caption_safety/`.
   Limit: a blocklist only knows the words in it; new insults reported by users must be added to `_BLOCKLIST`.
   *Why gpt-oss-120b:* best free option on a 20-model Tunisian-darija test (90/100; vendor test, Nov 2026, not peer-reviewed).
 - **Search** (`src/build_index.py`, `src/retrieval.py`): original (not fine-tuned) CLIP, because fine-tuning the image tower
@@ -202,8 +206,8 @@ Model files (gitignored, too large) go in `part3_multimodal/artifacts/`: `clip_e
 ---
 
 ## 8. Limitations
-- One training run per configuration (seed 42); run-to-run variation is ~0.01–0.03 macro F1 (Jamila's ViT: 0.567 vs
-  0.576; our CLIP runs 1 and 2). Differences below ~0.02 should not be over-interpreted; the two significance tests above
+- One training run per configuration (seed 42); run-to-run variation is ~0.01–0.03 macro F1 (Part 2's
+  ResNet-50 over 3 seeds: 0.552 / 0.567 / 0.563; our CLIP runs 1 and 2). Differences below ~0.02 should not be over-interpreted; the significance tests above
   are on a single run each.
 - The test set keeps its label noise (never cleaned, to keep the exam honest).
 - Emotions are subjective; the dataset labels come from the Kaggle author, not from behaviour experts.
