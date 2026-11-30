@@ -45,6 +45,24 @@
    "f1_happy": 0.7210231814548361,
    "f1_relaxed": 0.5772200772200772,
    "f1_sad": 0.6643417611159547
+  },
+  "resnet_frozen_part2": {
+   "name": "ResNet-50 frozen + LogReg (Part 2, clean)",
+   "macro_f1": 0.41446294331917144,
+   "accuracy": 0.4395770392749245,
+   "f1_angry": 0.2268370607028754,
+   "f1_happy": 0.5173288250211328,
+   "f1_relaxed": 0.41545893719806765,
+   "f1_sad": 0.49822695035460995
+  },
+  "clip_probe": {
+   "name": "CLIP frozen + LogReg (run 2, C = 3)",
+   "macro_f1": 0.5911020515861843,
+   "accuracy": 0.6092648539778449,
+   "f1_angry": 0.48089171974522293,
+   "f1_happy": 0.693069306930693,
+   "f1_relaxed": 0.5417515274949084,
+   "f1_sad": 0.648695652173913
   }
  },
  "pairs": [
@@ -106,6 +124,51 @@
     "only_B_right": 240,
     "only_A_right": 153,
     "p_value": 1.331834480696775e-05
+   }
+  },
+  {
+   "A": "resnet_frozen_part2",
+   "B": "clip_probe",
+   "delta_macro_f1": 0.1766391082670129,
+   "bootstrap_95ci": [
+    0.15005525343652648,
+    0.20290297290945603
+   ],
+   "share_bootstrap_delta_gt_0": 1.0,
+   "mcnemar": {
+    "only_B_right": 555,
+    "only_A_right": 218,
+    "p_value": 1.0469772668343454e-34
+   }
+  },
+  {
+   "A": "vit_part2",
+   "B": "clip_probe",
+   "delta_macro_f1": 0.014687204129962605,
+   "bootstrap_95ci": [
+    -0.007155083276765148,
+    0.03515856983783263
+   ],
+   "share_bootstrap_delta_gt_0": 0.9135,
+   "mcnemar": {
+    "only_B_right": 233,
+    "only_A_right": 200,
+    "p_value": 0.12399340622672597
+   }
+  },
+  {
+   "A": "vit_part2_opt",
+   "B": "clip_run2",
+   "delta_macro_f1": 0.0169749745382195,
+   "bootstrap_95ci": [
+    -0.005540329519609757,
+    0.03924643946651253
+   ],
+   "share_bootstrap_delta_gt_0": 0.915,
+   "mcnemar": {
+    "only_B_right": 243,
+    "only_A_right": 197,
+    "p_value": 0.031812459629730866
    }
   }
  ]

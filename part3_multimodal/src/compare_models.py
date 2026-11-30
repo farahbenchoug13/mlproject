@@ -25,11 +25,19 @@ MODELS = {
     "clip_run1": ("CLIP run 1 (GELU mismatch) WiSE-FT a=0.5", RES / "clip_finetune_run1" / "probs_clip_finetuned_test.npy"),
     "clip_run2": ("CLIP run 2 (QuickGELU) WiSE-FT a=0.75 + TTA, clean train", RES / "clip_finetune_run2" / "probs_clip_finetuned_test.npy"),
     "clip_run2_rec": ("CLIP run 2 + recovered dogs (FINAL)", RES / "clip_finetune_run2" / "probs_clip_recovered_test.npy"),
+    # like-for-like references (added 2026-11-30): same protocol or same training data
+    "resnet_frozen_part2": ("ResNet-50 frozen + LogReg (Part 2, clean)",
+                            REPO / "part2_models" / "03_clean_data_before_optimisation" / "probs" / "resnet50_frozen_logreg_before.npy"),
+    "clip_probe": ("CLIP frozen + LogReg (run 2, C = 3)", RES / "clip_finetune_run2" / "probs_linear_probe_test.npy"),
 }
 PAIRS = [("vit_part2", "clip_run2_rec"),     # final model vs Part 2's ViT before optimisation
          ("clip_run2", "clip_run2_rec"),     # effect of the recovered training data (everything else identical)
          ("vit_part2", "clip_run1"),         # earlier run vs Part 2's ViT before optimisation
-         ("vit_part2_opt", "clip_run2_rec")] # final model vs Part 2's optimised ViT (its best since 2026-11-29)
+         ("vit_part2_opt", "clip_run2_rec"), # final model vs Part 2's optimised ViT (its best since 2026-11-29)
+         # like-for-like (added 2026-11-30): split the final gain into "model" and "data"
+         ("resnet_frozen_part2", "clip_probe"),  # same protocol (frozen features + LogReg): ImageNet vs CLIP features
+         ("vit_part2", "clip_probe"),            # frozen CLIP + LogReg vs fully fine-tuned ViT
+         ("vit_part2_opt", "clip_run2")]         # SAME training data (clean train), each with its best val-chosen recipe
 
 test = pd.read_csv(REPO / "data" / "splits.csv").query("split == 'test'")
 y = test.label.map({l: i for i, l in enumerate(LABELS)}).to_numpy()

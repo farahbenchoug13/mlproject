@@ -63,7 +63,8 @@ ResNet-50 frozen + LogReg 0.414; after Part 2's data optimisation (strong augmen
 3. **Body-language prompts did not beat simple prompts** zero-shot: long descriptions mention cues (teeth, tongue) shared by
    *angry* and *happy* — exactly Part 2's main confusion.
 4. **Fine-tuning overfits immediately** with the correct CLIP: best val at epoch 1, then train accuracy climbs (74% at epoch 4)
-   while val drops. WiSE-FT (keeping 25% of the zero-shot weights) is what makes fine-tuning pay off.
+   while val drops. WiSE-FT (keeping 25% of the zero-shot weights on clean train, α = 0.75; 50% with the recovered dogs,
+   α = 0.5) is what makes fine-tuning pay off.
 5. **More (recovered) training data helped more than any training trick**: +2.6 test points, significant (p = 0.005), from
    photos Part 1's YOLO had wrongly rejected — see §6.
 6. **Run-to-run variation is real.** Run 1 scored 0.632 on test (val 0.625) with the buggy activation; run 2's clean-train
@@ -75,12 +76,18 @@ same test photos. Final vs Part 2 ViT (before optimisation): CLIP right on 252 p
 CLIP is wrong. Final vs Part 2's optimised ViT (`part2_models/05_after_optimisation_and_comparison/probs/vit_fine_tuned_after.npy`):
 240 vs 153, +4.3 points, CI [+2.1, +6.3], p = 1·10⁻⁵.
 
+**Where the +4.3 comes from (like-for-like pairs, same file):** with the **same clean training data**, CLIP
+(WiSE-FT + TTA, 0.596) vs the optimised ViT (0.579) = +1.7, CI [−0.6, +3.9], McNemar 243 vs 197, p = 0.03: better,
+but the macro-F1 interval includes 0. The other +2.6 comes from the 1,258 recovered dogs (p = 0.005), which Part 2's
+ViT never received (a ViT retrained with them was not run). Same protocol (frozen features + LogReg): CLIP 0.591 vs
+ImageNet ResNet-50 0.414 = +17.7, CI [+15.0, +20.3], p = 1·10⁻³⁴ (architecture and pretraining scale also differ).
+
 ## 4. Pipeline — `src/pipeline.py`
 
 ```
 photo ──► dog gate ──► emotion model ──► caption writer ──► meme renderer
           YOLOv8s       CLIP fine-tuned    free LLM (Groq      Pillow, top/bottom
-          + CLIP        (0.632 macro F1)   gpt-oss-120b) or    text with outline
+          + CLIP        (0.622 macro F1)   gpt-oss-120b) or    text with outline
           2nd opinion                      offline templates
 text ───► CLIP search in 13,238 clean photos ──► emotion ──► caption (text = joke idea) ──► meme
 photo + text ──► as photo, the text steers the caption
